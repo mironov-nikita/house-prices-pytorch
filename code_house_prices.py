@@ -44,7 +44,7 @@ combined_data = torch.tensor(
 )  # torch.Size([2919, 310])
 
 X_train = combined_data[:len(train_df)]
-X_test = combined_data[len(test_df):]
+X_test = combined_data[len(train_df):]
 
 train_dataset = TensorDataset(X_train, Y_train)
 train_loader = DataLoader(
@@ -120,15 +120,18 @@ def test():
     model.eval()
 
     with torch.no_grad():
-        predictions = model(X_train).squeeze().numpy()
+        predictions = model(X_test).squeeze().numpy()
 
+    # kaggle wants two columns: Id and SalePrice
     submission = pd.DataFrame({
+        "Id": test_df["Id"],
         "SalePrice": predictions
     })
     submission.to_csv(
         SUBMISSION_PATH,
-        index=True
+        index=False
     )
+    print(f"Saved to {SUBMISSION_PATH}")
 
 def main():
     while True:
